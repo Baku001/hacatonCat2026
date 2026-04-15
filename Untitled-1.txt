@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevQuiz — Тест навыков</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: white; }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .btn-answer:active { transform: scale(0.98); }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app" class="w-full max-w-md glass rounded-[2rem] p-8 shadow-2xl">
+        <div id="start-screen">
+            <h1 class="text-4xl font-extrabold text-center mb-2 bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">
+                DevQuiz
+            </h1>
+            <p class="text-slate-400 text-center mb-8 text-sm">Выберите направление для оценки уровня</p>
+            
+            <div class="space-y-3">
+                <button onclick="startQuiz(18)" class="w-full p-4 glass rounded-2xl hover:bg-white/10 transition-all flex justify-between items-center group">
+                    <span>💻 Computer Science</span>
+                    <span class="opacity-0 group-hover:opacity-100 transition-opacity">→</span>
+                </button>
+                <button onclick="startQuiz(30)" class="w-full p-4 glass rounded-2xl hover:bg-white/10 transition-all flex justify-between items-center group">
+                    <span>📱 Gadgets & Tech</span>
+                    <span class="opacity-0 group-hover:opacity-100 transition-opacity">→</span>
+                </button>
+            </div>
+            <div id="loader" class="hidden mt-4 text-center text-cyan-400 animate-pulse text-sm">Загрузка вопросов...</div>
+        </div>
+
+        <div id="quiz-screen" class="hidden">
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mb-6">
+                <div id="progress-bar" class="bg-cyan-400 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <h2 id="question-text" class="text-xl font-semibold mb-6 leading-relaxed">Загрузка...</h2>
+            <div id="answers-grid" class="grid gap-3">
+                </div>
+        </div>
+
+        <div id="result-screen" class="hidden text-center">
+            <div class="text-6xl mb-4">🏆</div>
+            <h2 class="text-2xl font-bold mb-1">Ваш результат</h2>
+            <div id="final-score" class="text-5xl font-black text-cyan-400 mb-6">0 / 10</div>
+            
+            <div class="glass rounded-2xl p-4 text-left text-sm space-y-2 mb-8">
+                <div class="flex justify-between text-slate-400">Время: <span id="time-spent" class="text-white font-mono">0s</span></div>
+                <div class="flex justify-between text-slate-400">Грейд: <span id="grade-text" class="text-white font-bold text-green-400">Junior</span></div>
+            </div>
+
+            <button onclick="location.reload()" class="w-full py-4 bg-indigo-600 hover:bg-indigo-500 rounded-2xl font-bold transition-all shadow-lg shadow-indigo-500/20">
+                Попробовать снова
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let questions = [];
+        let currentIdx = 0;
+        let score = 0;
+        let startTime;
+
+        const screens = {
+            start: document.getElementById('start-screen'),
+            quiz: document.getElementById('quiz-screen'),
+            result: document.getElementById('result-screen')
+        };
+
+        async function startQuiz(catId) {
+            document.getElementById('loader').classList.remove('hidden');
+            try {
+                const response = await fetch(`https://opentdb.com/api.php?amount=10&category=${catId}&type=multiple`);
+                const data = await response.json();
+                
+                questions = data.results.map(q => ({
+                    question: decode(q.question),
+                    correct: decode(q.correct_answer),
+                    answers: shuffle([...q.incorrect_answers.map(decode), decode(q.correct_answer)])
+                }));
+
+                startTime = Date.now();
+                showScreen('quiz');
+                renderQuestion();
+            } catch (e) {
+                alert('Ошибка API. Проверьте интернет.');
+            }
+        }
+
+        function renderQuestion() {
+            const q = questions[currentIdx];
+            document.getElementById('question-text').innerText = q.question;
+            const grid = document.getElementById('answers-grid');
+            grid.innerHTML = '';
+            
+            // Прогресс бар
+            document.getElementById('progress-bar').style.width = `${(currentIdx / questions.length) * 100}%`;
+
+            q.answers.forEach(ans => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-answer w-full p-4 text-left glass rounded-xl hover:bg-white/10 border border-white/5 transition-all';
+                btn.innerText = ans;
+                btn.onclick = () => handleAnswer(ans);
+                grid.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(ans) {
+            if (ans === questions[currentIdx].correct) score++;
+            
+            if (currentIdx + 1 < questions.length) {
+                currentIdx++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            showScreen('result');
+            const totalTime = Math.floor((Date.now() - startTime) / 1000);
+            document.getElementById('final-score').innerText = `${score} / ${questions.length}`;
+            document.getElementById('time-spent').innerText = `${totalTime} сек.`;
+            
+            const grade = score > 7 ? 'Middle' : score > 4 ? 'Junior+' : 'Junior';
+            const gradeEl = document.getElementById('grade-text');
+            gradeEl.innerText = grade;
+            gradeEl.className = score > 4 ? 'text-green-400 font-bold' : 'text-yellow-400 font-bold';
+        }
+
+        function showScreen(key) {
+            Object.values(screens).forEach(s => s.classList.add('hidden'));
+            screens[key].classList.remove('hidden');
+        }
+
+        function decode(html) {
+            const txt = document.createElement("textarea");
+            txt.innerHTML = html;
+            return txt.value;
+        }
+
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+    </script>
+</body>
+</html>

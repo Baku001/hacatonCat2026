@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevQuiz — Путь Котика-Разработчика</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --transition: all 0.3s ease; }
+        .theme-classic { --bg: #f8fafc; --card: #ffffff; --text: #1e293b; --primary: #3b82f6; --accent: #f1f5f9; --border: #e2e8f0; }
+        .theme-dark { --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --primary: #6366f1; --accent: #334155; --border: #475569; }
+        .theme-cute { --bg: #fff5f7; --card: #ffffff; --text: #4a3a3a; --primary: #ff8fab; --accent: #ffe4e9; --border: #ffcad4; }
+
+        body { background-color: var(--bg); color: var(--text); font-family: 'Manrope', sans-serif; transition: var(--transition); scroll-behavior: smooth; }
+        .glass-card { background-color: var(--card); border: 1px solid var(--border); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); }
+        .btn-primary { background-color: var(--primary); color: white; transition: var(--transition); border-radius: 1rem; }
+        .nav-link { cursor: pointer; opacity: 0.7; font-weight: 600; transition: var(--transition); border-bottom: 2px solid transparent; }
+        .nav-link:hover, .nav-link.active { opacity: 1; color: var(--primary); border-color: var(--primary); }
+        
+        .hidden { display: none; }
+        .animate-pop { animation: pop 0.5s cubic-bezier(0.17, 0.67, 0.83, 0.67); }
+        @keyframes pop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .cat-avatar { filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
+        .filter-btn.active { background-color: var(--primary); color: white; }
+    </style>
+</head>
+<body class="theme-cute min-h-screen">
+
+    <header class="glass-card sticky top-0 z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-10">
+                <div class="flex items-center gap-2 cursor-pointer" onclick="showPage('main')">
+                    <span class="text-3xl">🐱</span>
+                    <span class="text-2xl font-extrabold tracking-tighter">DevQuiz</span>
+                </div>
+                <nav class="hidden md:flex gap-6">
+                    <span class="nav-link active" id="nav-main" onclick="showPage('main')">Главная</span>
+                    <span class="nav-link" id="nav-courses" onclick="showPage('courses')">Курсы</span>
+                    <span class="nav-link" onclick="handleAboutClick()">О нас</span>
+                </nav>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="flex bg-black/5 p-1 rounded-full gap-1">
+                    <button onclick="setTheme('classic')" class="w-6 h-6 rounded-full bg-slate-200 border"></button>
+                    <button onclick="setTheme('dark')" class="w-6 h-6 rounded-full bg-slate-800 border"></button>
+                    <button onclick="setTheme('cute')" class="w-6 h-6 rounded-full bg-pink-300 border"></button>
+                </div>
+                <div onclick="showPage('profile')" class="w-10 h-10 rounded-full btn-primary flex items-center justify-center font-bold cursor-pointer shadow-md hover:scale-110">U</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6 py-12">
+
+        <div id="page-main" class="animate-pop">
+            <div class="flex flex-col md:flex-row items-center gap-12 mb-24">
+                <div class="flex-1 order-2 md:order-1 text-center md:text-left">
+                    <h1 class="text-5xl lg:text-7xl font-black mb-6 leading-tight">
+                        Определи свой <br><span style="color: var(--primary)">уровень в IT</span>
+                    </h1>
+                    <p class="text-xl opacity-70 mb-10">
+                        Нажми "Поехали!", чтобы пройти тест и узнать, какой ты котик в мире кода.
+                    </p>
+                    <button onclick="startBigQuiz()" class="btn-primary px-10 py-5 font-bold text-xl shadow-xl hover:scale-105 transition-transform">
+                        Поехали! 🐾
+                    </button>
+                </div>
+                <div class="flex-1 order-1 md:order-2 flex justify-center">
+                  <img src="котики.png" alt="DevCheck Logo">
+                </div>
+            </div>
+
+            <section id="directions" class="scroll-mt-24 mb-20">
+                <h2 class="text-3xl font-black mb-8 text-center md:text-left">Направления:</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div onclick="startQuiz('frontend')" class="glass-card p-10 rounded-[2.5rem] cursor-pointer hover:-translate-y-2 transition-all border-b-8 border-blue-400 text-center">
+                        <div class="text-5xl mb-4">⚛️</div>
+                        <h3 class="text-2xl font-bold">Frontend</h3>
+                        <p class="opacity-60 text-sm mt-2">Верстка и интерфейсы</p>
+                    </div>
+                    <div onclick="startQuiz('backend')" class="glass-card p-10 rounded-[2.5rem] cursor-pointer hover:-translate-y-2 transition-all border-b-8 border-indigo-400 text-center">
+                        <div class="text-5xl mb-4">⚙️</div>
+                        <h3 class="text-2xl font-bold">Backend</h3>
+                        <p class="opacity-60 text-sm mt-2">Сервера и базы данных</p>
+                    </div>
+                    <div onclick="startQuiz('qa')" class="glass-card p-10 rounded-[2.5rem] cursor-pointer hover:-translate-y-2 transition-all border-b-8 border-pink-400 text-center">
+                        <div class="text-5xl mb-4">🔍</div>
+                        <h3 class="text-2xl font-bold">QA Testing</h3>
+                        <p class="opacity-60 text-sm mt-2">Охота на баги</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="about" class="scroll-mt-24 pb-20">
+                <h2 class="text-3xl font-black mb-8">Частые вопросы (FAQ) 🐱‍💻</h2>
+                <div class="space-y-4">
+                    <div class="glass-card p-6 rounded-2xl">
+                        <h4 class="font-bold">1. С чего начать новичку?</h4>
+                        <p class="opacity-70 text-sm">Начни с общего теста по кнопке "Поехали!". Он подскажет твое направление.</p>
+                    </div>
+                    <div class="glass-card p-6 rounded-2xl">
+                        <h4 class="font-bold">2. Нужно ли знать математику?</h4>
+                        <p class="opacity-70 text-sm">Для старта важнее логика. Сложная математика нужна в Data Science и GameDev.</p>
+                    </div>
+                    <div class="glass-card p-6 rounded-2xl">
+                        <h4 class="font-bold">3. Как работает обучение?</h4>
+                        <p class="opacity-70 text-sm">Каждый курс состоит из 10 уроков и финального экзамена для получения навыка в профиль.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div id="page-quiz" class="hidden animate-pop max-w-2xl mx-auto">
+            <div class="glass-card p-10 rounded-[3rem] relative overflow-hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <span id="quiz-title" class="font-black opacity-40 uppercase text-xs">Test</span>
+                    <div class="bg-red-100 text-red-500 px-3 py-1 rounded-full font-bold text-sm" id="timer">15s</div>
+                </div>
+                <div class="w-full bg-black/5 h-3 rounded-full mb-10 overflow-hidden">
+                    <div id="q-progress-bar" class="btn-primary h-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <h2 id="q-text" class="text-2xl font-bold mb-10">...</h2>
+                <div id="q-options" class="grid gap-3"></div>
+            </div>
+        </div>
+
+        <div id="page-result" class="hidden animate-pop text-center max-w-xl mx-auto">
+            <div class="glass-card p-10 rounded-[3.5rem]">
+                <img id="res-meme" src="" class="w-64 h-64 mx-auto rounded-3xl object-cover mb-8 shadow-2xl">
+                <h2 class="text-3xl font-black mb-2" id="res-title">Результат</h2>
+                <div id="res-score" class="text-6xl font-black mb-4" style="color: var(--primary)">0/0</div>
+                <p id="res-desc" class="opacity-70 mb-10"></p>
+                <button onclick="showPage('courses')" class="btn-primary w-full py-5 font-bold text-lg">Перейти к курсам</button>
+            </div>
+        </div>
+
+        <div id="page-courses" class="hidden animate-pop">
+            <h2 class="text-4xl font-black mb-8 text-center">Академия Кото-сеньора 🎓</h2>
+            <div class="flex justify-center gap-4 mb-12 flex-wrap" id="course-filters">
+                <button onclick="filterCourses('all')" class="filter-btn active px-6 py-2 rounded-full border-2 font-bold">Все</button>
+                <button onclick="filterCourses('js')" class="filter-btn px-6 py-2 rounded-full border-2 font-bold">JavaScript</button>
+                <button onclick="filterCourses('python')" class="filter-btn px-6 py-2 rounded-full border-2 font-bold">Python</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8" id="courses-grid"></div>
+        </div>
+
+        <div id="page-learning" class="hidden animate-pop max-w-3xl mx-auto">
+            <div class="glass-card p-10 rounded-[3rem]">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 id="learn-course-title" class="font-bold opacity-50">Курс</h3>
+                    <span id="learn-step" class="text-sm font-bold bg-black/5 px-3 py-1 rounded-full">Урок 1/10</span>
+                </div>
+                <div id="learn-content">
+                    <h2 id="lesson-title" class="text-3xl font-black mb-4">Название урока</h2>
+                    <p id="lesson-text" class="text-lg opacity-80 leading-relaxed">Текст урока...</p>
+                </div>
+                <div class="flex gap-4 mt-10">
+                    <button id="btn-prev-lesson" onclick="changeLesson(-1)" class="flex-1 py-4 border-2 rounded-2xl font-bold">Назад</button>
+                    <button id="btn-next-lesson" onclick="changeLesson(1)" class="flex-1 btn-primary py-4 font-bold">Далее</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-profile" class="hidden animate-pop max-w-2xl mx-auto">
+            <div class="glass-card p-10 rounded-[3rem] text-center">
+                <div class="w-24 h-24 btn-primary mx-auto rounded-3xl flex items-center justify-center text-4xl mb-6 shadow-lg">😺</div>
+                <h2 class="text-3xl font-black mb-2">Профиль Кодера</h2>
+                <div class="grid grid-cols-2 gap-4 mt-8">
+                    <div class="p-4 bg-black/5 rounded-2xl">
+                        <div class="text-xs uppercase font-bold opacity-50">Тесты</div>
+                        <div id="stats-quizzes" class="text-2xl font-black">0</div>
+                    </div>
+                    <div class="p-4 bg-black/5 rounded-2xl">
+                        <div class="text-xs uppercase font-bold opacity-50">Навыки</div>
+                        <div id="stats-skills" class="text-2xl font-black">0</div>
+                    </div>
+                </div>
+                <div class="mt-8 text-left">
+                    <h4 class="font-bold mb-4">Мои достижения:</h4>
+                    <div id="certificates-list" class="space-y-2 text-sm opacity-70"></div>
+                </div>
+                <button onclick="showPage('main')" class="mt-10 btn-primary px-8 py-3 font-bold">На главную</button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // ДАННЫЕ И СОСТОЯНИЕ
+        const MEMES = {
+            low: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHIyeXU3NXJvNHh6eXJ6eXJ6eXJ6eXJ6eXJ6eXJ6eXJ6eXJ6eXJ6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/OPU6wUKARAOztu6TuS/giphy.gif",
+            high: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHR5NXJvNHh6eXJ6eXJ6eXJ6eXJ6eXJ6eXJ6eXJ6eXJ6eXJ6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/unQ3IJU2RG7PEPN9y1/giphy.gif"
+        };
+
+        const DATA = {
+            frontend: [
+                {q: "Что такое HTML?", o: ["Разметка", "Язык программирования", "Стиль", "База"], c: "Разметка", type: "frontend"},
+                {q: "Что делает CSS?", o: ["Оформляет", "Считает", "Хранит", "Ломает"], c: "Оформляет", type: "frontend"}
+            ],
+            backend: [
+                {q: "Что такое SQL?", o: ["Язык запросов", "Игра", "Кот", "Сайт"], c: "Язык запросов", type: "backend"},
+                {q: "Node.js это?", o: ["Среда выполнения", "Браузер", "Редактор", "Язык"], c: "Среда выполнения", type: "backend"}
+            ],
+            qa: [
+                {q: "Баг это?", o: ["Ошибка", "Фича", "Насекомое", "Тэг"], c: "Ошибка", type: "qa"}
+            ]
+        };
+
+        const COURSES_DATA = [
+            {
+                id: 0, t: "JavaScript Базовый", l: "js", cat: "frontend",
+                lessons: Array.from({length: 10}, (_, i) => ({t: `Урок JS #${i+1}`, c: `Это урок номер ${i+1} по основам JavaScript. Изучаем синтаксис, переменные и функции.`})),
+                finalTest: [
+                    {q: "const это?", o: ["Константа", "Переменная", "Тэг", "Метод"], c: "Константа"},
+                    {q: "Тип 10.5?", o: ["number", "string", "int", "bool"], c: "number"},
+                    {q: "DOM?", o: ["Объекты", "Дом", "База", "Стиль"], c: "Объекты"},
+                    {q: "console.log?", o: ["Вывод", "Ввод", "Удаление", "Ошибка"], c: "Вывод"},
+                    {q: "Клик?", o: ["onclick", "onpress", "onmove", "onkey"], c: "onclick"}
+                ]
+            },
+            {
+                id: 1, t: "Python Старт", l: "python", cat: "backend",
+                lessons: Array.from({length: 10}, (_, i) => ({t: `Урок Python #${i+1}`, c: `Погружаемся в Python урок ${i+1}. Списки, словари и чистый код.`})),
+                finalTest: [
+                    {q: "Вывод?", o: ["print", "log", "echo", "say"], c: "print"},
+                    {q: "Список?", o: ["[]", "{}", "()", "<>"], c: "[]"},
+                    {q: "Отступы?", o: ["Нужны", "Нет", "Случайно", "Запрещены"], c: "Нужны"},
+                    {q: "Python это?", o: ["Язык", "Змея", "Сайт", "Браузер"], c: "Язык"},
+                    {q: "int?", o: ["Целое", "Дробь", "Текст", "Список"], c: "Целое"}
+                ]
+            }
+        ];
+
+        let userProgress = JSON.parse(localStorage.getItem('catDevData')) || { qCount: 0, skills: [], certs: [] };
+        let state = { current: 0, score: 0, questions: [], timer: 15, interval: null, course: null, lessonIdx: 0, results: {} };
+
+        // ФУНКЦИИ
+        function save() { 
+            localStorage.setItem('catDevData', JSON.stringify(userProgress)); 
+            updateStats();
+        }
+
+        function setTheme(t) { document.body.className = `theme-${t} min-h-screen`; }
+
+        function showPage(id) {
+            document.querySelectorAll('main > div').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`page-${id}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            if(document.getElementById('nav-'+id)) document.getElementById('nav-'+id).classList.add('active');
+        }
+
+        function handleAboutClick() {
+            showPage('main');
+            setTimeout(() => {
+                document.getElementById('about').scrollIntoView({behavior: 'smooth'});
+            }, 100);
+        }
+
+        function startBigQuiz() {
+            const all = [...DATA.frontend, ...DATA.backend, ...DATA.qa].sort(() => Math.random() - 0.5);
+            runQuiz(all, false);
+        }
+
+        function startQuiz(cat) {
+            runQuiz(DATA[cat].sort(() => Math.random() - 0.5), false);
+        }
+
+        function runQuiz(qs, isFinal) {
+            state.questions = qs; state.current = 0; state.score = 0; state.isFinal = isFinal;
+            state.results = {frontend:0, backend:0, qa:0};
+            showPage('quiz');
+            renderQ();
+        }
+
+        function renderQ() {
+            clearInterval(state.interval); state.timer = 15;
+            const q = state.questions[state.current];
+            document.getElementById('timer').innerText = `15s`;
+            document.getElementById('q-text').innerText = q.q;
+            document.getElementById('q-progress-bar').style.width = `${((state.current+1)/state.questions.length)*100}%`;
+            
+            const box = document.getElementById('q-options');
+            box.innerHTML = '';
+            q.o.forEach(o => {
+                const b = document.createElement('button');
+                b.className = "w-full p-5 text-left glass-card rounded-2xl hover:scale-[1.02] transition-all font-bold hover:border-pink-400";
+                b.innerText = o;
+                b.onclick = () => {
+                    if(o === q.c) { state.score++; if(q.type) state.results[q.type]++; }
+                    if(++state.current < state.questions.length) renderQ(); else finish();
+                };
+                box.appendChild(b);
+            });
+
+            state.interval = setInterval(() => {
+                state.timer--; document.getElementById('timer').innerText = `${state.timer}s`;
+                if(state.timer <= 0) { if(++state.current < state.questions.length) renderQ(); else finish(); }
+            }, 1000);
+        }
+
+        function finish() {
+            clearInterval(state.interval);
+            userProgress.qCount++;
+            if(state.isFinal) {
+                if(state.score >= 4) {
+                    if(!userProgress.skills.includes(state.course.t)) {
+                        userProgress.skills.push(state.course.t);
+                        userProgress.certs.push(`Диплом: ${state.course.t}`);
+                    }
+                    alert("Ура! Ты прошел курс!");
+                } else {
+                    alert("Маловато баллов (нужно 4/5). Попробуй еще раз!");
+                }
+                save(); showPage('courses');
+            } else {
+                showPage('result');
+                document.getElementById('res-score').innerText = `${state.score}/${state.questions.length}`;
+                document.getElementById('res-meme').src = state.score > 1 ? MEMES.high : MEMES.low;
+                document.getElementById('res-title').innerText = state.score > 1 ? "Красава!" : "Надо подкачаться";
+                save();
+            }
+        }
+
+        function filterCourses(lang) {
+            document.querySelectorAll('#course-filters button').forEach(b => b.classList.remove('active'));
+            if(event) event.target.classList.add('active');
+            const grid = document.getElementById('courses-grid');
+            grid.innerHTML = '';
+            const list = lang === 'all' ? COURSES_DATA : COURSES_DATA.filter(c => c.l === lang);
+            list.forEach(c => {
+                grid.innerHTML += `<div class="glass-card p-6 rounded-[2.5rem] text-center">
+                    <div class="text-4xl mb-4">🎓</div>
+                    <h3 class="font-bold text-xl mb-4">${c.t}</h3>
+                    <button onclick="startLearn(${c.id})" class="btn-primary w-full py-3 font-bold">Учиться</button>
+                </div>`;
+            });
+        }
+
+        function startLearn(id) {
+            state.course = COURSES_DATA.find(c => c.id === id);
+            state.lessonIdx = 0;
+            updateLearnUI();
+            showPage('learning');
+        }
+
+        function updateLearnUI() {
+            const lesson = state.course.lessons[state.lessonIdx];
+            document.getElementById('learn-course-title').innerText = state.course.t;
+            document.getElementById('learn-step').innerText = `Урок ${state.lessonIdx+1}/10`;
+            document.getElementById('lesson-title').innerText = lesson.t;
+            document.getElementById('lesson-text').innerText = lesson.c;
+            document.getElementById('btn-prev-lesson').style.visibility = state.lessonIdx === 0 ? 'hidden' : 'visible';
+            document.getElementById('btn-next-lesson').innerText = state.lessonIdx === 9 ? "На экзамен!" : "Далее";
+        }
+
+        function changeLesson(dir) {
+            state.lessonIdx += dir;
+            if(state.lessonIdx > 9) runQuiz(state.course.finalTest, true);
+            else updateLearnUI();
+        }
+
+        function updateStats() {
+            document.getElementById('stats-quizzes').innerText = userProgress.qCount;
+            document.getElementById('stats-skills').innerText = userProgress.skills.length;
+            const list = document.getElementById('certificates-list');
+            list.innerHTML = userProgress.certs.length ? userProgress.certs.map(c => `<div>✅ ${c}</div>`).join('') : "Пока нет достижений";
+        }
+
+        // Инициализация
+        filterCourses('all');
+        updateStats();
+    </script>
+</body>
+</html>
